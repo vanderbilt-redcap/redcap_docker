@@ -4,13 +4,16 @@ USER root
 
 # Install system dependencies. We want MySQL CLI so we can communicate with container on socket via Docker from outside.
 RUN apt-get update && \
-    apt-get install -y --no-install-recommends default-mysql-client dos2unix vim-tiny ssmtp
+    apt-get install -y --no-install-recommends default-mysql-client dos2unix vim-tiny ssmtp ghostscript
 
 # Configure sSMTP to send to Mailhog
 RUN echo mailhub=mailhog:1025 >> /etc/ssmtp/ssmtp.conf
 
 # Disable thecodingmachine's default xdebug config so it doesn't override ours
 RUN sed -i 's/ echo "xdebug/ \/\/echo "xdebug/g' /usr/local/bin/generate_conf.php
+
+# Allow ImageMagick to read PDF files as required on the REDCap Configuration Check page
+RUN sed -i 's|<policy domain="coder" rights="none" pattern="PDF" />|<policy domain="coder" rights="read" pattern="PDF" />|' /etc/ImageMagick-6/policy.xml
 
 # php.ini changes
 ARG PHP_INI_PATH="/usr/lib/php/8.2/php.ini-production"
